@@ -156,3 +156,108 @@ arithmetic worth a careful, tool-using pass rather than a quick guess.
 - Haven't load-tested the seed at any larger scale; 50 orders is exactly what the spec calls
   for, so there's no signal yet on how `seed.ts`'s one-row-at-a-time `await`s would perform if
   that number ever grew.
+
+## Phase 2 — 2026-07-31
+
+**Model:** Claude Sonnet 5, driven from Claude Code CLI. Same reasoning as phase 1: the rule
+logic itself is close to mechanical translation of the invariant table, but the context
+query's shape (one statement, nested JSON, no N+1) and getting five independent predicates
+each provably silent on 40 shared fixtures is worth deliberate, tool-verified work rather than
+a fast pass.
+
+**address_status fix, requested at the top of this phase**
+
+Checked `checkInvariants.ts`'s `I6_address_rejected` predicate before touching anything: it
+already read `address_status = 'rejected'` (literal), not `<> 'valid'`. That was the reading
+recorded as judgment call 2 in the phase 1 entry, and it was already implemented correctly —
+there was no code to fix. Re-ran `npm run check:invariants` to reconfirm: `1072`/`1073` still
+trip `I6_address_rejected`, and the healthy order seeded with `address_status = 'unverified'`
+(template 5) stays silent, same as every other healthy order. The new
+`src/domain/rules/addressRejected.ts` rule encodes the same literal check, and its rule test
+explicitly calls out that the unverified-address order is inside the 40 it must stay silent
+on, so a future change to this reading breaks a named test rather than an anonymous one.
+
+**Built**
+
+- `src/domain/context.ts` — `loadOrderContext(orderId)`, one SQL statement using
+  `LEFT JOIN LATERAL` + `json_agg`/`json_build_object` to nest `order_lines`, `payments`, and
+  `fulfillments` under their order, with each line further carrying every warehouse's
+  inventory row for its SKU (not just its own warehouse — needed for oversell feasibility
+  below). One round trip, one MVCC snapshot, no explicit transaction, per section 4b. Returns
+  `null` for an order id that doesn't exist; every field is mapped from Postgres's snake_case
+  to a camelCase `OrderContext`, with embedded timestamp strings parsed to `Date`.
+- `src/domain/rules/*.ts` — five rules, each a pure function of `(ctx, now)`, importing nothing
+  outside `domain/`. `capture_not_reflected` (I1, 30 min), `oversell_unallocatable` (I2, no
+  tolerance, computes per-line feasibility elsewhere), `fulfillment_unacked` (I5, 4h),
+  `address_rejected` (I6, no tolerance), `risk_hold_uncleared` (I7, 24h).
+- `src/domain/rules/index.ts` — `RULES` array and `evaluateRules(ctx, now)`, running all five
+  and sorting `blocking` findings before `warning`.
+- `test/rules/*.test.ts` — 10 tests (2 per rule: fires on both of the rule's fixed ids, silent
+  across all 40 healthy orders), plus a shared `helpers.ts` for the healthy-id list and a
+  context loader that asserts the order exists before handing it to a test.
+- `vitest.config.ts` — calls `process.loadEnvFile('.env')` before `defineConfig`, so
+  `npm test` and `npx vitest run` both pick up `DATABASE_URL` without a separate `dotenv`
+  dependency, consistent with the phase 0 call to use Node's built-in env loading.
+
+**Decisions not fully spelled out in the spec**
+
+1. **Severity per rule.** The spec defines the `Rule` interface's `severity: 'blocking' |
+   'warning'` field and says the registry sorts by it, but never assigns severities to the
+   five rules. Marked `fulfillment_unacked` as the one `warning` — an unacked request can
+   still resolve on its own before it's acted on — and the other four (`capture_not_reflected`,
+   `oversell_unallocatable`, `address_rejected`, `risk_hold_uncleared`) as `blocking`, since
+   each represents a state that provably won't self-correct and stops the order from
+   progressing. Confirmed the sort works with a throwaway synthetic context (not committed)
+   forcing both severities to fire on the same order. This is a judgment call, not a spec
+   requirement — flagging in case the intended split differs.
+2. **`Finding` uses camelCase field names internally** (`findingId`, not `finding_id`), even
+   though section 8's tool contract is snake_case JSON. Domain layer stays idiomatic
+   TypeScript and importing nothing from MCP; the snake_case wire shape is the phase 4 tool
+   adapter's job to produce, not something to bake into `domain/`.
+3. **`OrderLineContext.inventory` is an array of every warehouse stocking that SKU**, not a
+   single nullable row for the line's own warehouse. Needed this to compute
+   `oversell_unallocatable`'s feasibility signal (BUILD_SPEC section 5: "is stock available
+   elsewhere") for real, rather than leaving it as a TODO. Confirmed against the phase 1 seed
+   data, which was already built with this in mind: order 1051's SKU is short everywhere, and
+   1052's is short at its own warehouse but coverable at a second one.
+4. **No parity test yet** between these rules and `checkInvariants.ts`'s SQL predicates,
+   even though they now encode the same five conditions in two places. Section 4b's parity
+   test is explicitly `list_open_exceptions`'s SQL against the TS predicate, and
+   `list_open_exceptions` doesn't exist until phase 4 — writing that test now would mean
+   testing against a throwaway script instead of the real tool. `checkInvariants.ts` remains
+   the phase 1 gate's verification tool, not a phase 2 dependency.
+
+**Verified**
+
+- `npx tsc --noEmit` — clean, both after adding `context.ts`/`rules/` and after the git merge
+  below.
+- `npm run check:invariants` — re-ran after confirming the address fix needed no code change:
+  same `40 clean, 10 single-violation, 0 multi-violation, 50 total. PASS.`
+- `npm test` (`vitest run`) — `10 passed (10)`, all five rule files green, run twice
+  (`npx vitest run` directly and via the `npm test` script) to confirm env loading works both
+  ways.
+- Synthetic-context smoke check (not a committed test): forced both `risk_hold_uncleared` and
+  `fulfillment_unacked` to fire on the same context and confirmed `evaluateRules` returns
+  `blocking` before `warning`.
+
+**Also this phase: reconciled a git history split**
+
+Before starting the rule work, `git pull` failed with divergent, unrelated histories — a
+commit on `origin/main` containing only phase 0's files, and a local commit containing phase
+0 and phase 1's files, with no common ancestor between them. I did not create either commit
+(no `git commit` was run on my end in phases 0 or 1, per the standing instruction to only
+commit when asked). Diffed both conflicting files (`package.json`, `docs/AI_WORKLOG.md`)
+before resolving, confirmed the local version was a strict superset of origin's (pure
+appended/inserted lines, nothing removed or altered), then merged with
+`--allow-unrelated-histories` and resolved both add/add conflicts by keeping the local side.
+Did not push — that's a separate, shared-state action left for you.
+
+**Remaining risks**
+
+- Severity assignment (#1 above) is the one call this phase I'm least sure matches your
+  intent — it's easy to change (one field per rule file) if the intended blocking/warning
+  split is different.
+- `context.ts`'s query issues one `LEFT JOIN LATERAL` per child collection (three) plus a
+  correlated subquery for cross-warehouse inventory — fine at this data size, but worth
+  an `EXPLAIN` pass if the order book ever gets large, since `list_open_exceptions` in phase 4
+  needs a different, set-based shape anyway per section 4b.
