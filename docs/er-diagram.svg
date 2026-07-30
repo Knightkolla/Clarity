@@ -1,0 +1,186 @@
+<svg viewBox="0 0 1000 880" xmlns="http://www.w3.org/2000/svg" font-family="Carlito, DejaVu Sans, Helvetica, sans-serif">
+<defs>
+  <marker id="crow" markerWidth="12" markerHeight="12" refX="1" refY="6" orient="auto">
+    <path d="M11,1 L1,6 L11,11 M1,6 L11,6" fill="none" stroke="#5a6473" stroke-width="1.3"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1000" height="880" fill="#ffffff"/>
+
+<text x="20" y="26" font-size="15.5" font-weight="700" fill="#10141f">Commerce Ops MCP &#183; Entity Relationship</text>
+<text x="20" y="45" font-size="10.5" fill="#6b7482">Scoped to entities the diagnostic rules read or the allowed actions write. Money is integer paise throughout.</text>
+
+<text x="857" y="443" font-size="9.5" text-anchor="middle" fill="#6b5b95">separate system, no foreign key;</text>
+<text x="857" y="456" font-size="9.5" text-anchor="middle" fill="#6b5b95">disagreement with order_lines is</text>
+<text x="857" y="469" font-size="9.5" text-anchor="middle" fill="#6b5b95">the signal, so it must be permitted</text>
+
+<text x="537" y="812" font-size="9.5" text-anchor="middle" fill="#2f6b4f">partial unique index on (order_id, finding_id) where status = &#39;open&#39;</text>
+
+<g><rect x="420" y="30" width="235" height="160" rx="5" fill="#ffffff" stroke="#2b5f9e" stroke-width="1.5"/>
+<path d="M420 60 v-25 a5,5 0 0 1 5,-5 h225 a5,5 0 0 1 5,5 v25 z" fill="#dce7f5"/>
+<line x1="420" y1="60" x2="655" y2="60" stroke="#2b5f9e" stroke-width="1.2"/>
+<text x="431" y="50" font-size="12.5" font-weight="700" fill="#173a60">payments</text>
+<text x="645" y="50" font-size="8.4" font-weight="700" letter-spacing="0.5" text-anchor="end" fill="#173a60" opacity="0.72">READ ONLY</text>
+<text x="431" y="80" font-size="10" font-weight="700" fill="#1a1f2e">payment_id</text>
+<text x="645" y="80" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#b07d2b">PK</text>
+<text x="431" y="96" font-size="10" fill="#1a1f2e">order_id</text>
+<text x="645" y="96" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#6b7482">FK</text>
+<text x="431" y="112" font-size="10" fill="#1a1f2e">intent_id</text>
+<text x="431" y="128" font-size="10" fill="#1a1f2e">auth_at</text>
+<text x="431" y="144" font-size="10" fill="#1a1f2e">capture_at</text>
+<text x="431" y="160" font-size="10" fill="#1a1f2e">capture_status</text>
+<text x="431" y="176" font-size="10" fill="#1a1f2e">amount_paise</text>
+</g>
+<g><rect x="705" y="30" width="245" height="160" rx="5" fill="#ffffff" stroke="#2b5f9e" stroke-width="1.5"/>
+<path d="M705 60 v-25 a5,5 0 0 1 5,-5 h235 a5,5 0 0 1 5,5 v25 z" fill="#dce7f5"/>
+<line x1="705" y1="60" x2="950" y2="60" stroke="#2b5f9e" stroke-width="1.2"/>
+<text x="716" y="50" font-size="12.5" font-weight="700" fill="#173a60">fulfillments</text>
+<text x="940" y="50" font-size="8.4" font-weight="700" letter-spacing="0.5" text-anchor="end" fill="#173a60" opacity="0.72">READ ONLY</text>
+<text x="716" y="80" font-size="10" font-weight="700" fill="#1a1f2e">fulfillment_id</text>
+<text x="940" y="80" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#b07d2b">PK</text>
+<text x="716" y="96" font-size="10" fill="#1a1f2e">order_id</text>
+<text x="940" y="96" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#6b7482">FK</text>
+<text x="716" y="112" font-size="10" fill="#1a1f2e">warehouse</text>
+<text x="716" y="128" font-size="10" fill="#1a1f2e">requested_at</text>
+<text x="716" y="144" font-size="10" fill="#1a1f2e">acked_at</text>
+<text x="940" y="144" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#6b7482">null</text>
+<text x="716" y="160" font-size="10" fill="#1a1f2e">retry_count</text>
+<text x="716" y="176" font-size="10" fill="#1a1f2e">label_status</text>
+</g>
+<g><rect x="20" y="292" width="175" height="128" rx="5" fill="#ffffff" stroke="#2b5f9e" stroke-width="1.5"/>
+<path d="M20 322 v-25 a5,5 0 0 1 5,-5 h165 a5,5 0 0 1 5,5 v25 z" fill="#dce7f5"/>
+<line x1="20" y1="322" x2="195" y2="322" stroke="#2b5f9e" stroke-width="1.2"/>
+<text x="31" y="312" font-size="12.5" font-weight="700" fill="#173a60">customers</text>
+<text x="185" y="312" font-size="8.4" font-weight="700" letter-spacing="0.5" text-anchor="end" fill="#173a60" opacity="0.72">READ ONLY</text>
+<text x="31" y="342" font-size="10" font-weight="700" fill="#1a1f2e">customer_id</text>
+<text x="185" y="342" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#b07d2b">PK</text>
+<text x="31" y="358" font-size="10" fill="#1a1f2e">name</text>
+<text x="31" y="374" font-size="10" fill="#1a1f2e">email</text>
+<text x="31" y="390" font-size="10" fill="#1a1f2e">phone</text>
+<text x="31" y="406" font-size="10" fill="#1a1f2e">created_at</text>
+</g>
+<g><rect x="245" y="250" width="215" height="240" rx="5" fill="#ffffff" stroke="#2b5f9e" stroke-width="1.5"/>
+<path d="M245 280 v-25 a5,5 0 0 1 5,-5 h205 a5,5 0 0 1 5,5 v25 z" fill="#dce7f5"/>
+<line x1="245" y1="280" x2="460" y2="280" stroke="#2b5f9e" stroke-width="1.2"/>
+<text x="256" y="270" font-size="12.5" font-weight="700" fill="#173a60">orders</text>
+<text x="450" y="270" font-size="8.4" font-weight="700" letter-spacing="0.5" text-anchor="end" fill="#173a60" opacity="0.72">READ ONLY</text>
+<text x="256" y="300" font-size="10" font-weight="700" fill="#1a1f2e">order_id</text>
+<text x="450" y="300" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#b07d2b">PK</text>
+<text x="256" y="316" font-size="10" fill="#1a1f2e">customer_id</text>
+<text x="450" y="316" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#6b7482">FK</text>
+<text x="256" y="332" font-size="10" fill="#1a1f2e">status</text>
+<text x="256" y="348" font-size="10" fill="#1a1f2e">financial_status</text>
+<text x="256" y="364" font-size="10" fill="#1a1f2e">fulfillment_status</text>
+<text x="256" y="380" font-size="10" fill="#1a1f2e">total_paise</text>
+<text x="256" y="396" font-size="10" fill="#1a1f2e">address_status</text>
+<text x="256" y="412" font-size="10" fill="#1a1f2e">address_reject_reason</text>
+<text x="256" y="428" font-size="10" fill="#1a1f2e">risk_status</text>
+<text x="256" y="444" font-size="10" fill="#1a1f2e">risk_hold_at</text>
+<text x="256" y="460" font-size="10" fill="#1a1f2e">created_at</text>
+<text x="256" y="476" font-size="10" fill="#1a1f2e">updated_at</text>
+</g>
+<g><rect x="510" y="272" width="200" height="160" rx="5" fill="#ffffff" stroke="#2b5f9e" stroke-width="1.5"/>
+<path d="M510 302 v-25 a5,5 0 0 1 5,-5 h190 a5,5 0 0 1 5,5 v25 z" fill="#dce7f5"/>
+<line x1="510" y1="302" x2="710" y2="302" stroke="#2b5f9e" stroke-width="1.2"/>
+<text x="521" y="292" font-size="12.5" font-weight="700" fill="#173a60">order_lines</text>
+<text x="700" y="292" font-size="8.4" font-weight="700" letter-spacing="0.5" text-anchor="end" fill="#173a60" opacity="0.72">READ ONLY</text>
+<text x="521" y="322" font-size="10" font-weight="700" fill="#1a1f2e">order_line_id</text>
+<text x="700" y="322" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#b07d2b">PK</text>
+<text x="521" y="338" font-size="10" fill="#1a1f2e">order_id</text>
+<text x="700" y="338" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#6b7482">FK</text>
+<text x="521" y="354" font-size="10" fill="#1a1f2e">sku</text>
+<text x="700" y="354" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#6b7482">ref</text>
+<text x="521" y="370" font-size="10" fill="#1a1f2e">warehouse</text>
+<text x="700" y="370" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#6b7482">ref</text>
+<text x="521" y="386" font-size="10" fill="#1a1f2e">qty</text>
+<text x="521" y="402" font-size="10" fill="#1a1f2e">allocated_qty</text>
+<text x="521" y="418" font-size="10" fill="#1a1f2e">unit_price_paise</text>
+</g>
+<g><rect x="762" y="296" width="190" height="128" rx="5" fill="#ffffff" stroke="#6b5b95" stroke-width="1.5" stroke-dasharray="5,4"/>
+<path d="M762 326 v-25 a5,5 0 0 1 5,-5 h180 a5,5 0 0 1 5,5 v25 z" fill="#e8e4f2"/>
+<line x1="762" y1="326" x2="952" y2="326" stroke="#6b5b95" stroke-width="1.2"/>
+<text x="773" y="316" font-size="12.5" font-weight="700" fill="#463a68">inventory</text>
+<text x="942" y="316" font-size="8.4" font-weight="700" letter-spacing="0.5" text-anchor="end" fill="#463a68" opacity="0.72">EXTERNAL</text>
+<text x="773" y="346" font-size="10" font-weight="700" fill="#1a1f2e">sku</text>
+<text x="942" y="346" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#b07d2b">PK</text>
+<text x="773" y="362" font-size="10" font-weight="700" fill="#1a1f2e">warehouse</text>
+<text x="942" y="362" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#b07d2b">PK</text>
+<text x="773" y="378" font-size="10" fill="#1a1f2e">on_hand</text>
+<text x="773" y="394" font-size="10" fill="#1a1f2e">reserved</text>
+<text x="773" y="410" font-size="10" fill="#1a1f2e">synced_at</text>
+</g>
+<g><rect x="420" y="552" width="235" height="240" rx="5" fill="#ffffff" stroke="#2f6b4f" stroke-width="1.5"/>
+<path d="M420 582 v-25 a5,5 0 0 1 5,-5 h225 a5,5 0 0 1 5,5 v25 z" fill="#dcece3"/>
+<line x1="420" y1="582" x2="655" y2="582" stroke="#2f6b4f" stroke-width="1.2"/>
+<text x="431" y="572" font-size="12.5" font-weight="700" fill="#1f4b37">review_cases</text>
+<text x="645" y="572" font-size="8.4" font-weight="700" letter-spacing="0.5" text-anchor="end" fill="#1f4b37" opacity="0.72">WRITTEN</text>
+<text x="431" y="602" font-size="10" font-weight="700" fill="#1a1f2e">review_case_id</text>
+<text x="645" y="602" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#b07d2b">PK</text>
+<text x="431" y="618" font-size="10" fill="#1a1f2e">order_id</text>
+<text x="645" y="618" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#6b7482">FK</text>
+<text x="431" y="634" font-size="10" fill="#1a1f2e">finding_id</text>
+<text x="431" y="650" font-size="10" fill="#1a1f2e">action_id</text>
+<text x="431" y="666" font-size="10" fill="#1a1f2e">action_class</text>
+<text x="431" y="682" font-size="10" fill="#1a1f2e">assigned_team</text>
+<text x="431" y="698" font-size="10" fill="#1a1f2e">evidence_json</text>
+<text x="431" y="714" font-size="10" fill="#1a1f2e">requested_by</text>
+<text x="431" y="730" font-size="10" fill="#1a1f2e">status</text>
+<text x="431" y="746" font-size="10" fill="#1a1f2e">idempotency_key</text>
+<text x="645" y="746" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#6b7482">uniq</text>
+<text x="431" y="762" font-size="10" fill="#1a1f2e">created_at</text>
+<text x="431" y="778" font-size="10" fill="#1a1f2e">resolved_at</text>
+</g>
+<g><rect x="705" y="552" width="245" height="192" rx="5" fill="#ffffff" stroke="#2f6b4f" stroke-width="1.5"/>
+<path d="M705 582 v-25 a5,5 0 0 1 5,-5 h235 a5,5 0 0 1 5,5 v25 z" fill="#dcece3"/>
+<line x1="705" y1="582" x2="950" y2="582" stroke="#2f6b4f" stroke-width="1.2"/>
+<text x="716" y="572" font-size="12.5" font-weight="700" fill="#1f4b37">audit_log</text>
+<text x="940" y="572" font-size="8.4" font-weight="700" letter-spacing="0.5" text-anchor="end" fill="#1f4b37" opacity="0.72">WRITTEN</text>
+<text x="716" y="602" font-size="10" font-weight="700" fill="#1a1f2e">audit_log_id</text>
+<text x="940" y="602" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#b07d2b">PK</text>
+<text x="716" y="618" font-size="10" fill="#1a1f2e">order_id</text>
+<text x="940" y="618" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#6b7482">FK</text>
+<text x="716" y="634" font-size="10" fill="#1a1f2e">actor</text>
+<text x="716" y="650" font-size="10" fill="#1a1f2e">action</text>
+<text x="716" y="666" font-size="10" fill="#1a1f2e">before_json</text>
+<text x="716" y="682" font-size="10" fill="#1a1f2e">after_json</text>
+<text x="716" y="698" font-size="10" fill="#1a1f2e">reversible</text>
+<text x="716" y="714" font-size="10" fill="#1a1f2e">idempotency_key</text>
+<text x="940" y="714" font-size="7.6" font-weight="700" letter-spacing="0.4" text-anchor="end" fill="#6b7482">uniq</text>
+<text x="716" y="730" font-size="10" fill="#1a1f2e">created_at</text>
+</g>
+<polyline points="195,354 245,354" fill="none" stroke="#5a6473" stroke-width="1.3" marker-end="url(#crow)"/>
+<text x="203" y="348" font-size="10" font-weight="700" fill="#3d4550" text-anchor="middle">1</text>
+<text x="237" y="348" font-size="10" font-weight="700" fill="#3d4550" text-anchor="middle">N</text>
+<polyline points="460,350 510,350" fill="none" stroke="#5a6473" stroke-width="1.3" marker-end="url(#crow)"/>
+<text x="468" y="344" font-size="10" font-weight="700" fill="#3d4550" text-anchor="middle">1</text>
+<text x="502" y="344" font-size="10" font-weight="700" fill="#3d4550" text-anchor="middle">N</text>
+<polyline points="330,250 330,222 537,222 537,190" fill="none" stroke="#5a6473" stroke-width="1.3" marker-end="url(#crow)"/>
+<text x="322" y="244" font-size="10" font-weight="700" fill="#3d4550" text-anchor="middle">1</text>
+<text x="549" y="205" font-size="10" font-weight="700" fill="#3d4550" text-anchor="middle">N</text>
+<polyline points="372,250 372,206 827,206 827,190" fill="none" stroke="#5a6473" stroke-width="1.3" marker-end="url(#crow)"/>
+<text x="380" y="244" font-size="10" font-weight="700" fill="#3d4550" text-anchor="middle">1</text>
+<text x="839" y="203" font-size="10" font-weight="700" fill="#3d4550" text-anchor="middle">N</text>
+<polyline points="330,490 330,530 537,530 537,552" fill="none" stroke="#5a6473" stroke-width="1.3" marker-end="url(#crow)"/>
+<text x="322" y="504" font-size="10" font-weight="700" fill="#3d4550" text-anchor="middle">1</text>
+<text x="549" y="547" font-size="10" font-weight="700" fill="#3d4550" text-anchor="middle">N</text>
+<polyline points="372,490 372,512 827,512 827,552" fill="none" stroke="#5a6473" stroke-width="1.3" marker-end="url(#crow)"/>
+<text x="380" y="504" font-size="10" font-weight="700" fill="#3d4550" text-anchor="middle">1</text>
+<text x="839" y="547" font-size="10" font-weight="700" fill="#3d4550" text-anchor="middle">N</text>
+<polyline points="762,362 710,362" fill="none" stroke="#6b5b95" stroke-width="1.3" stroke-dasharray="4,3"/>
+
+<g>
+  <rect x="20" y="600" width="330" height="128" rx="4" fill="#fbfcfd" stroke="#d8dde4" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="34" y="622" font-size="10.5" font-weight="700" fill="#1a1f2e">Legend</text>
+  <text x="34" y="643" font-size="9.5" font-weight="700" fill="#b07d2b">PK</text>
+  <text x="72" y="643" font-size="9.5" fill="#3d4550">primary key</text>
+  <text x="34" y="661" font-size="9.5" font-weight="700" fill="#6b7482">FK</text>
+  <text x="72" y="661" font-size="9.5" fill="#3d4550">foreign key, enforced</text>
+  <text x="34" y="679" font-size="9.5" font-weight="700" fill="#6b7482">ref</text>
+  <text x="72" y="679" font-size="9.5" fill="#3d4550">referenced without a constraint</text>
+  <text x="34" y="697" font-size="9.5" font-weight="700" fill="#6b7482">uniq</text>
+  <text x="72" y="697" font-size="9.5" fill="#3d4550">unique, enforces idempotency</text>
+  <text x="34" y="715" font-size="9.5" font-weight="700" fill="#6b7482">null</text>
+  <text x="72" y="715" font-size="9.5" fill="#3d4550">nullable; absence is itself a finding</text>
+</g>
+
+<text x="20" y="856" font-size="9" fill="#8a94a3">The read-only / written split is the boundary along which detection would move to a replica or operational data store without redesign.</text>
+</svg>
