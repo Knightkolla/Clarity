@@ -4,6 +4,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive(),
   DATABASE_URL: z.string().min(1),
   MCP_ACCESS_TOKEN: z.string().min(1),
+  POLICY_MAX_ORDER_VALUE_PAISE: z.coerce.number().int().nonnegative(),
+  MCP_TOKEN_SECRET: z.string().min(1),
 });
 
 function loadEnv() {

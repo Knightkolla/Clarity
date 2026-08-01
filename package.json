@@ -7,16 +7,17 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "tsx watch --env-file=.env src/index.ts",
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
     "build": "tsc -p tsconfig.json",
-    "start": "node --env-file=.env dist/index.js",
-    "migrate": "tsx --env-file=.env src/infra/migrate.ts",
-    "seed": "tsx --env-file=.env src/infra/seed.ts",
-    "check:invariants": "tsx --env-file=.env src/infra/checkInvariants.ts",
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "migrate": "tsx --env-file-if-exists=.env src/infra/migrate.ts",
+    "seed": "tsx --env-file-if-exists=.env src/infra/seed.ts",
+    "check:invariants": "tsx --env-file-if-exists=.env src/infra/checkInvariants.ts",
     "test": "vitest run",
     "lint": "eslint ."
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
     "express": "^5.0.1",
     "pg": "^8.13.1",
     "zod": "^3.24.1"
