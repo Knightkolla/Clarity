@@ -31,12 +31,15 @@ app.get(
 
 app.use((req: Request, res: Response, next: NextFunction) => {
   const header = req.header('authorization');
-  const token = header?.startsWith('Bearer ') ? header.slice('Bearer '.length) : undefined;
+  const headerToken = header?.startsWith('Bearer ') ? header.slice('Bearer '.length) : undefined;
+  // Fallback for MCP clients that pass the token as a query param instead of a header.
+  const queryToken = req.query.token ?? req.query.access_token;
+  const token = headerToken ?? (typeof queryToken === 'string' ? queryToken : undefined);
 
   if (token !== env.MCP_ACCESS_TOKEN) {
     res.status(401).json({
       error: 'unauthorized',
-      message: 'Provide a valid Bearer token in the Authorization header.',
+      message: 'Provide a valid Bearer token in the Authorization header, or ?token=/?access_token= as a fallback.',
       retryable: false,
     });
     return;
