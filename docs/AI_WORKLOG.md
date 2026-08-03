@@ -8,6 +8,14 @@ detailed phase entry is the more precise source, since it was written closest to
 
 ## Summary
 
+### Division of labor
+
+I set scope, made every architectural and safety-boundary decision, and reviewed each
+phase's output before the next began. Claude Code wrote all implementation code, tests, and
+migrations from specs I wrote in advance, and flagged its own uncertainty as a named judgment
+call rather than silently picking one. Both corrections in this log came from me reading its
+output closely, not from it self-correcting.
+
 ### Model used, per phase, and why
 
 **Claude Sonnet 5, via Claude Code CLI, for all eight phases — no model switching occurred.**
