@@ -124,10 +124,15 @@ wording. Full detail for each is in its own dated section below; this is the con
    mitigation is "reseed before you rely on it," not a code fix — the alternative (decoupling
    test fixtures from wall-clock time entirely) would cost the seed its realism.
 2. **Idempotency is check-then-act** for a brand-new key under genuine simultaneous
-   double-submission. The database's `UNIQUE` constraint on `audit_log.idempotency_key` is the
-   backstop, but that specific race was never independently load-tested — reproducing true
-   query-level concurrency deterministically in a test is a different problem than what
-   section 10's test list asks for.
+   double-submission, but this is now independently verified rather than assumed.
+   `test/actions/applyActionConcurrency.test.ts` fires two `apply_action` calls sharing one
+   `idempotency_key` via real `Promise.all` concurrency against the live database, 25 times per
+   run; the full isolated pipeline was then run 6 times end to end (150 concurrent-pair trials
+   total), with zero failures and exactly one `audit_log` row and one `replayed: true` every
+   time. The `UNIQUE` constraint on `audit_log.idempotency_key` is confirmed as the actual
+   backstop, not just the intended one. See the 2026-08-04 entry below for the full detail,
+   including why `a_attach_diagnosis` rather than `a_create_review_case` was the right action to
+   test this with.
 3. **Railway's account API token never authenticated**, for reasons never fully diagnosed
    (tried both documented env var names). The only proven login path is the interactive
    browserless session, run from a real terminal outside this session. Worth revisiting before
@@ -1114,3 +1119,52 @@ section 11's "single service + managed Postgres."
 - `get_audit_trail` has lighter test coverage (2 tests) than the other five tools, since it
   wasn't in this phase's original scope and was added mid-phase — worth a second look if
   phase 8's demo script exercises it directly.
+
+## Post-submission: isolated test path + idempotency concurrency test — 2026-08-04
+
+Client instruction, quoted in full since both halves were explicit requirements, not open to
+interpretation: add a throwaway, one-command Postgres test path with no manual setup, and
+write a *real* concurrency test for the idempotency guard — true `Promise.all` concurrency
+against the real database, not sequential calls, run repeatedly to check for flakiness rather
+than accepted on a single pass. Explicitly conditional: only mark risk #2 verified if the test
+actually holds up under repetition; otherwise leave the risk's wording alone and report exactly
+what was observed.
+
+**Isolated test path.** Added `docker-compose.test.yml` — Postgres 16, port 5433 (never 5432,
+so it can run alongside a real local dev Postgres without conflict), `tmpfs` for the data
+directory so nothing persists across container restarts and nothing touches disk, literal
+placeholder credentials (`test`/`test`) since the container is never reachable outside
+localhost. `scripts/test-isolated.sh` brings it up with `docker compose up -d --wait` (blocks
+on the healthcheck instead of a manual sleep loop), exports the five required env vars directly
+into the shell (bypassing `.env` entirely — this can't accidentally point at a real database
+because it never reads one), runs `migrate` → `seed` → `vitest run`, and tears the container
+down in a `trap ... EXIT`, so a failing test still cleans up. Wired as `npm run test:isolated`.
+
+One real bug this surfaced: `vitest.config.ts` called `process.loadEnvFile('.env')`
+unconditionally, which throws if `.env` doesn't exist — meaning a fresh clone with no local
+`.env` couldn't run `test:isolated` (or `npm test` at all) despite every env var it needs being
+supplied directly by the script. Wrapped in a try/catch; Node's env-file loading already
+prefers variables already present in the process over the file's values, so this doesn't
+change behavior for anyone who does have a `.env` — it only stops a missing file from being
+fatal.
+
+**Concurrency test for the idempotency guard.** `test/actions/applyActionConcurrency.test.ts`
+fires two `applyAction()` calls sharing one `idempotency_key` via `Promise.all`, so both reach
+the database before either can commit — not one call, then a second after the first resolves.
+Deliberately uses `a_attach_diagnosis`, not `a_create_review_case`, as the test action: the
+latter also collides on a second, unrelated unique index
+(`review_cases_open_order_finding_idx`, one open case per order+finding), which would make the
+loser's error ambiguous between that constraint and the idempotency-key race this test is
+actually targeting. `a_attach_diagnosis` writes only to `audit_log`, so the only constraint in
+play is `audit_log_idempotency_key_key` — the one risk #2 is actually about. Asserts, every
+iteration: both calls return `isError: false`, exactly one comes back `replayed: true` and the
+other `false`, both report the same `audit_id`, and a direct count query against `audit_log`
+for that key returns exactly 1. Run 25 times per test invocation (a single flaky pass would
+prove nothing), then the whole `test:isolated` pipeline run 6 times end to end from a cold
+container each time — 150 concurrent-pair trials total, zero failures, zero leftover containers
+or networks after any run (`docker ps`/`docker network ls` checked clean after each).
+
+**Result: reliably holds.** The pre-check `SELECT` is genuinely check-then-act and could race
+in principle, but the `UNIQUE` constraint on `audit_log.idempotency_key` is the real backstop —
+exactly as designed — and it held every time it was tested. Risk #2 in the summary above is
+updated accordingly, citing this test file.

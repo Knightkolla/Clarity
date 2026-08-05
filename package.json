@@ -14,6 +14,7 @@
     "seed": "tsx --env-file-if-exists=.env src/infra/seed.ts",
     "check:invariants": "tsx --env-file-if-exists=.env src/infra/checkInvariants.ts",
     "test": "vitest run",
+    "test:isolated": "bash scripts/test-isolated.sh",
     "lint": "eslint ."
   },
   "dependencies": {

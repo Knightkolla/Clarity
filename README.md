@@ -78,7 +78,21 @@ npm run dev                        # http://localhost:3000
 ```
 
 `curl localhost:3000/health` should show `db: ok` and `seeded_orders: 50`. Run the test suite
-with `npm test` (39 tests, all integration-style against the same local Postgres).
+with `npm test` (against whatever Postgres your local `.env` points at).
+
+### Reproducible test run (no local setup)
+
+```bash
+npm run test:isolated
+```
+
+One command, no `.env`, no local Postgres, no manual steps. It brings up a throwaway Postgres
+16 container (`docker-compose.test.yml`, port 5433, `tmpfs` storage so nothing touches disk and
+nothing persists between runs, literal placeholder credentials), migrates it, seeds it, runs the
+full suite against it, and tears the container down afterward whether the suite passed or
+failed. This is the path a fresh clone or CI should use — it can't be pointed at the wrong
+database because it never reads your `.env` at all; see `scripts/test-isolated.sh`. Requires
+Docker running locally.
 
 ## The six tools
 

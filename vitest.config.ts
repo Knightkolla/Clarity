@@ -1,6 +1,14 @@
 import { defineConfig } from 'vitest/config';
 
-process.loadEnvFile('.env');
+// Local dev loads .env for its DATABASE_URL etc. A fresh clone running only
+// `npm run test:isolated` has no .env — that script exports the isolated DB's env vars
+// directly into the shell, and those already-set vars take precedence over anything a .env
+// file would provide, so a missing file here is fine and must not be fatal.
+try {
+  process.loadEnvFile('.env');
+} catch {
+  // No .env present — fine when env vars were already supplied by the caller (test:isolated, CI).
+}
 
 export default defineConfig({
   test: {
