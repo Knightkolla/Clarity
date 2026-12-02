@@ -1,0 +1,54 @@
+name: race
+
+# Runner benchmark: GitHub-hosted vs WarpBuild. Manual trigger only.
+# No Dockerfile exists in this repo, so there is no `docker` job.
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: test (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - ubuntu-latest
+          - warp-ubuntu-latest-x64-2x
+          - warp-ubuntu-latest-x64-4x
+          - warp-ubuntu-latest-arm64-2x
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    # Mirrors scripts/test-isolated.sh (src/infra/env.ts requires all five).
+    env:
+      PORT: "3999"
+      DATABASE_URL: postgres://test:test@localhost:5432/test
+      MCP_ACCESS_TOKEN: ci-test-token
+      MCP_TOKEN_SECRET: ci-test-secret
+      POLICY_MAX_ORDER_VALUE_PAISE: "500000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Migrate and seed
+        run: |
+          npx tsx src/infra/migrate.ts
+          npx tsx src/infra/seed.ts
+      - name: Test
+        run: npx vitest run
